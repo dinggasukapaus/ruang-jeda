@@ -1,0 +1,479 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CharacterStage from '../components/CharacterStage.astro';
+import MicroScenario from '../components/MicroScenario.astro';
+import AudioToggle from '../components/AudioToggle.astro';
+import VerseModal from '../components/VerseModal.astro';
+import {
+  acts,
+  closing,
+  commitments,
+  commitmentsTitle,
+  hero,
+  verseList,
+} from '../data/story';
+
+const poseLabels: Record<string, string> = {
+  calm: 'Duduk tenang, napas teratur',
+  overwhelmed: 'Bahu terangkat, napas memburu',
+  warm: 'Duduk tegak, tangan terbuka',
+  breath: 'Tarik napas 4 detik, hembuskan perlahan',
+  nodd: 'Mengangguk lembut, penuh tekad',
+  wave: 'Berdiri santai, menyampaikan salam',
+};
+
+const journeyActs = acts;
+---
+
+<BaseLayout>
+  <div class="story-shell" data-side="right" data-story-shell>
+    <div class="stage-rail">
+      <CharacterStage pose="calm" />
+    </div>
+
+    <main class="story-flow" id="mulai">
+      <!-- Hero -->
+      <section
+        class="story-section flex min-h-[78svh] flex-col justify-center px-5 py-16 sm:px-10 lg:min-h-[92svh] lg:px-12"
+        data-act="hero"
+        data-pose="calm"
+        data-side="right"
+        data-pose-label={poseLabels.calm}
+      >
+        <div class="mx-auto w-full max-w-[36rem]">
+          <div class="flex items-center justify-between gap-4 border-b border-paper-deep pb-4">
+            <span class="whitespace-nowrap font-serif text-base font-semibold tracking-tight text-teal sm:text-lg">
+              Ruang Jeda
+            </span>
+            <span class="text-right text-[10px] font-semibold uppercase tracking-[0.14em] text-muted sm:text-[11px] sm:tracking-[0.18em]">
+              {hero.readingTime} · Refleksi
+            </span>
+          </div>
+
+          <p class="mt-10 text-xs font-semibold uppercase tracking-[0.24em] text-clay" data-reveal>
+            {hero.eyebrow}
+          </p>
+          <h1
+            class="mt-4 font-serif text-4xl leading-[1.12] tracking-tight text-ink sm:text-5xl"
+            data-reveal
+          >
+            {hero.title}
+          </h1>
+
+          <div
+            class="mt-6 rounded-xl border-l-4 border-teal bg-paper-deep/70 py-4 pl-5 pr-4"
+            data-reveal
+          >
+            <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-sage">
+              {hero.themeLabel}
+            </p>
+            <p class="mt-1.5 font-serif text-lg font-medium leading-snug text-teal sm:text-xl">
+              {hero.theme}
+            </p>
+          </div>
+
+          <p class="mt-6 max-w-prose text-[1.06rem] leading-[1.9] text-muted" data-reveal>
+            {hero.intro}
+          </p>
+
+          <div class="mt-9 flex flex-wrap items-center gap-4" data-reveal>
+            <a
+              href="#act-1"
+              class="inline-flex items-center gap-2.5 rounded-full bg-teal px-6 py-3 text-sm font-semibold text-paper shadow-sm transition hover:bg-teal-soft"
+            >
+              {hero.cta} <span aria-hidden="true">↓</span>
+            </a>
+            <span class="text-xs text-muted">Lagu “Thank You Allah” tersedia di pojok kanan bawah</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Act 1–3 -->
+      {
+        journeyActs.map((act) => (
+          <section
+            id={act.id}
+            class="story-section flex min-h-[82svh] flex-col justify-center px-5 py-16 sm:px-10 lg:min-h-[95svh] lg:px-12"
+            data-act={act.id}
+            data-pose={act.pose}
+            data-side={act.side}
+            data-pose-label={poseLabels[act.pose]}
+          >
+            <div class="mx-auto w-full max-w-[36rem]" data-reveal>
+              <p class="text-xs font-semibold uppercase tracking-[0.24em] text-clay">
+                {act.number} · {act.eyebrow}
+              </p>
+              <h2 class="mt-3 font-serif text-3xl leading-tight text-teal sm:text-4xl">
+                {act.title}
+              </h2>
+
+              <div class="mt-6 space-y-5 text-[1.02rem] leading-[1.9] text-ink/90">
+                {act.paragraphs.map((paragraph) => (
+                  <p>{paragraph}</p>
+                ))}
+              </div>
+
+              {act.pullQuote && (
+                <blockquote class="mt-8 border-l-4 border-gold/70 bg-paper-deep/60 py-4 pl-5 pr-4 font-serif text-lg italic leading-relaxed text-teal">
+                  “{act.pullQuote}”
+                </blockquote>
+              )}
+
+              {act.verses && act.verses.length > 0 && (
+                <div class="mt-8 flex flex-wrap gap-2.5">
+                  {act.verses.map((verse) => (
+                    <button
+                      type="button"
+                      data-verse-trigger
+                      data-verse-id={verse.id}
+                      class="inline-flex items-center gap-2 rounded-full border border-teal/25 bg-[#FCFAF5] px-4 py-2 text-sm font-medium text-teal transition hover:border-teal hover:bg-[#EBF2ED]"
+                    >
+                      <span aria-hidden="true">✦</span> {verse.label} <span aria-hidden="true">↗</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        ))
+      }
+
+      <!-- Act 4: 3 Skenario Mikro -->
+      <div class="px-5 sm:px-10 lg:px-12">
+        <div class="mx-auto w-full max-w-[36rem]">
+          <MicroScenario />
+        </div>
+      </div>
+
+      <!-- Act 5: Komitmen Shift Hari Ini -->
+      <section
+        id="komitmen"
+        class="story-section flex min-h-[86svh] flex-col justify-center px-5 py-16 sm:px-10 lg:min-h-[95svh] lg:px-12"
+        data-act="komitmen"
+        data-pose="nodd"
+        data-side="left"
+        data-pose-label={poseLabels.nodd}
+      >
+        <div class="mx-auto w-full max-w-[36rem]" data-reveal>
+          <p class="text-xs font-semibold uppercase tracking-[0.24em] text-clay">
+            {commitmentsTitle.number} · {commitmentsTitle.eyebrow}
+          </p>
+          <h2 class="mt-3 font-serif text-3xl leading-tight text-teal sm:text-4xl">
+            {commitmentsTitle.title}
+          </h2>
+          <p class="mt-4 text-[1.02rem] leading-[1.85] text-muted">{commitmentsTitle.description}</p>
+
+          <button
+            type="button"
+            data-verse-trigger
+            data-verse-id={verseList.imran200.id}
+            class="mt-5 inline-flex items-center gap-2 rounded-full border border-teal/25 bg-[#FCFAF5] px-4 py-2 text-sm font-medium text-teal transition hover:border-teal hover:bg-[#EBF2ED]"
+          >
+            <span aria-hidden="true">✦</span> {verseList.imran200.label} <span aria-hidden="true">↗</span>
+          </button>
+
+          <div class="mt-7 space-y-3" data-commitment-list>
+            {
+              commitments.map((item) => (
+                <label
+                  class="commitment-card flex cursor-pointer items-start gap-3.5 rounded-xl border border-paper-deep bg-[#FCFAF5] p-4 transition hover:border-sage"
+                  data-commitment-card={item.id}
+                  data-checked="false"
+                >
+                  <input
+                    type="checkbox"
+                    data-commitment={item.id}
+                    class="mt-1 h-5 w-5 shrink-0 rounded accent-teal"
+                  />
+                  <span class="min-w-0">
+                    <span class="block font-medium leading-snug text-ink">{item.text}</span>
+                    <span class="mt-1 block text-sm text-muted">{item.hint}</span>
+                  </span>
+                </label>
+              ))
+            }
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-sm font-medium text-teal" data-commitment-progress aria-live="polite">
+              0 dari 3 kebiasaan dipilih
+            </p>
+            <button
+              type="button"
+              data-commitment-reset
+              hidden
+              class="text-xs font-semibold text-muted underline decoration-muted/40 underline-offset-4 hover:text-clay"
+            >
+              Ulangi komitmen
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Closing -->
+      <section
+        id="penutup"
+        class="story-section flex min-h-[82svh] flex-col justify-center px-5 py-16 sm:px-10 lg:min-h-[92svh] lg:px-12"
+        data-act="penutup"
+        data-pose="wave"
+        data-side="right"
+        data-pose-label={poseLabels.wave}
+      >
+        <div class="mx-auto w-full max-w-[36rem]" data-reveal>
+          <p class="text-xs font-semibold uppercase tracking-[0.24em] text-clay">{closing.eyebrow}</p>
+          <h2 class="mt-3 font-serif text-3xl leading-tight text-teal sm:text-4xl">
+            {closing.title}
+          </h2>
+
+          <p class="mt-6 rounded-2xl border border-paper-deep bg-[#FCFAF5] p-5 font-serif text-lg leading-[1.9] text-ink">
+            {closing.doa}
+          </p>
+
+          <div class="mt-7 flex flex-wrap gap-3">
+            <button
+              type="button"
+              data-verse-trigger
+              data-verse-id={closing.verse.id}
+              class="inline-flex items-center gap-2 rounded-full border border-teal/25 bg-[#FCFAF5] px-4 py-2 text-sm font-medium text-teal transition hover:border-teal hover:bg-[#EBF2ED]"
+            >
+              <span aria-hidden="true">✦</span> {closing.verse.label} <span aria-hidden="true">↗</span>
+            </button>
+            <a
+              href={closing.resourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-full bg-teal px-4 py-2 text-sm font-medium text-paper transition hover:bg-teal-soft"
+            >
+              {closing.resourceLabel} <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <footer class="mt-14 border-t border-paper-deep pt-5 text-xs leading-relaxed text-muted">
+            <p>
+              <strong class="font-semibold text-ink">Ruang Jeda</strong> — dari kajian
+              <em> “Pentingnya Memiliki Akhlak Mulia serta Menerapkan Sifat Sabar”</em>,
+              Klinik Rawat Inap dr. M. Suherman.
+            </p>
+            <p class="mt-2">
+              Audio latar: “Thank You Allah” — Maher Zain / Awakening Music (© Awakening Records;
+              diputar melalui embed YouTube resmi, lihat
+              <code class="font-mono">public/audio/CREDITS.md</code>).
+            </p>
+            <p class="mt-2">
+              Ide & pembuat:
+              <a class="underline decoration-muted/50 underline-offset-2 hover:text-teal" href="mailto:dingga27@gmail.com">
+                dingga27@gmail.com
+              </a>
+            </p>
+          </footer>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <AudioToggle />
+  <VerseModal />
+
+  <script>
+    document.documentElement.setAttribute('data-js', '');
+
+    // ---------- Reveal saat scroll ----------
+    const revealTargets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if ('IntersectionObserver' in window) {
+      const revealObserver = new IntersectionObserver(
+        (entries, observer) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          }
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+      );
+      revealTargets.forEach((el) => revealObserver.observe(el));
+    } else {
+      revealTargets.forEach((el) => el.classList.add('is-visible'));
+    }
+
+    // ---------- Karakter mengikuti babak aktif & progres baca ----------
+    const shell = document.querySelector<HTMLElement>('[data-story-shell]');
+    const character = document.querySelector<SVGElement>('.character');
+    const poseLabel = document.querySelector<HTMLElement>('[data-pose-label]');
+    const progressFill = document.querySelector<HTMLElement>('[data-progress]');
+    const acts = Array.from(document.querySelectorAll<HTMLElement>('[data-act]'));
+
+    let ticking = false;
+    let lastActId: string | null = null;
+    let poseOverride: string | null = null;
+
+    function applyPose(pose: string, label?: string) {
+      if (character) character.dataset.pose = pose;
+      if (poseLabel && label) poseLabel.textContent = label;
+    }
+
+    function updateActiveAct() {
+      ticking = false;
+      const anchor = window.innerHeight * 0.45;
+      let best = acts[0];
+      let bestDistance = Infinity;
+
+      for (const section of acts) {
+        const rect = section.getBoundingClientRect();
+        const inside = rect.top <= anchor && rect.bottom >= anchor;
+        const distance = inside
+          ? 0
+          : Math.min(Math.abs(rect.top - anchor), Math.abs(rect.bottom - anchor));
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = section;
+        }
+      }
+
+      if (!best) return;
+      if (shell) shell.dataset.side = best.dataset.side ?? 'right';
+
+      if (best.id !== lastActId) {
+        lastActId = best.id;
+        if (best.id !== 'skenario') poseOverride = null;
+      }
+
+      if (poseOverride) {
+        applyPose(
+          poseOverride,
+          poseOverride === 'tense'
+            ? 'Ketegangan muncul'
+            : 'Napas dilonggarkan, sikap memulih',
+        );
+      } else {
+        applyPose(best.dataset.pose ?? 'calm', best.dataset.poseLabel);
+      }
+
+      if (progressFill) {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
+        progressFill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      }
+    }
+
+    function scheduleUpdate() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(updateActiveAct);
+    }
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    updateActiveAct();
+
+    window.addEventListener('character:pose', (event) => {
+      const pose = (event as CustomEvent<{ pose?: string }>).detail?.pose;
+      if (pose) {
+        poseOverride = pose;
+        applyPose(
+          pose,
+          pose === 'tense' ? 'Ketegangan muncul' : 'Napas dilonggarkan, sikap memulih',
+        );
+      }
+    });
+
+    // ---------- Modal rujukan ayat ----------
+    const modal = document.querySelector<HTMLDialogElement>('[data-verse-modal]');
+    const verseDataEl = document.getElementById('verse-data');
+    let verses: Array<{
+      id: string;
+      label: string;
+      arabic: string;
+      translation: string;
+      url: string;
+    }> = [];
+    try {
+      verses = JSON.parse(verseDataEl?.textContent ?? '[]');
+    } catch {
+      verses = [];
+    }
+
+    if (modal) {
+      const modalLabel = modal.querySelector<HTMLElement>('[data-verse-label]');
+      const modalArabic = modal.querySelector<HTMLElement>('[data-verse-arabic]');
+      const modalTranslation = modal.querySelector<HTMLElement>('[data-verse-translation]');
+      const modalLink = modal.querySelector<HTMLAnchorElement>('[data-verse-link]');
+
+      document.addEventListener('click', (event) => {
+        const trigger = (event.target as HTMLElement).closest<HTMLElement>('[data-verse-trigger]');
+        if (!trigger) return;
+        const verse = verses.find((v) => v.id === trigger.dataset.verseId);
+        if (!verse) return;
+        if (modalLabel) modalLabel.textContent = verse.label;
+        if (modalArabic) modalArabic.textContent = verse.arabic;
+        if (modalTranslation) modalTranslation.textContent = verse.translation;
+        if (modalLink) modalLink.href = verse.url;
+        if (typeof modal.showModal === 'function') modal.showModal();
+        else modal.setAttribute('open', '');
+      });
+
+      modal.querySelectorAll<HTMLButtonElement>('[data-verse-close]').forEach((btn) => {
+        btn.addEventListener('click', () => modal.close());
+      });
+
+      modal.addEventListener('click', (event) => {
+        if (event.target === modal) modal.close();
+      });
+    }
+
+    // ---------- Checklist komitmen harian ----------
+    const COMMIT_KEY = 'ruang-jeda:commitments';
+    const checkboxes = Array.from(
+      document.querySelectorAll<HTMLInputElement>('[data-commitment]'),
+    );
+    const progressEl = document.querySelector<HTMLElement>('[data-commitment-progress]');
+    const resetBtn = document.querySelector<HTMLButtonElement>('[data-commitment-reset]');
+
+    function renderCommitments() {
+      let count = 0;
+      for (const box of checkboxes) {
+        const checked = box.checked;
+        if (checked) count++;
+        box.closest<HTMLElement>('[data-commitment-card]')?.setAttribute('data-checked', String(checked));
+      }
+      if (progressEl) progressEl.textContent = `${count} dari ${checkboxes.length} kebiasaan dipilih`;
+      if (resetBtn) resetBtn.hidden = count === 0;
+    }
+
+    function saveCommitments() {
+      const ids = checkboxes.filter((box) => box.checked).map((box) => box.dataset.commitment!);
+      try {
+        localStorage.setItem(COMMIT_KEY, JSON.stringify(ids));
+      } catch {
+        // Abaikan jika storage tidak tersedia.
+      }
+    }
+
+    let savedCommitments: string[] = [];
+    try {
+      savedCommitments = JSON.parse(localStorage.getItem(COMMIT_KEY) ?? '[]') as string[];
+    } catch {
+      savedCommitments = [];
+    }
+    checkboxes.forEach((box) => {
+      box.checked = savedCommitments.includes(box.dataset.commitment ?? '');
+      box.addEventListener('change', () => {
+        saveCommitments();
+        renderCommitments();
+      });
+    });
+    renderCommitments();
+
+    resetBtn?.addEventListener('click', () => {
+      checkboxes.forEach((box) => {
+        box.checked = false;
+      });
+      try {
+        localStorage.removeItem(COMMIT_KEY);
+      } catch {
+        // Abaikan error storage.
+      }
+      renderCommitments();
+    });
+  </script>
+</BaseLayout>

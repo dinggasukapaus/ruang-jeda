@@ -1,0 +1,237 @@
+---
+import { scenarios, scenariosTitle } from '../data/story';
+
+const shortLabels = ['01 · Pasien', '02 · Shift', '03 · Sistem'];
+---
+
+<section
+  id="skenario"
+  class="story-section py-16 sm:py-20"
+  data-act="skenario"
+  data-pose="calm"
+  data-side="right"
+  data-pose-label="Menyimak skenario"
+  data-reveal
+>
+  <p class="text-xs font-semibold uppercase tracking-[0.24em] text-clay">
+    {scenariosTitle.number} · {scenariosTitle.eyebrow}
+  </p>
+  <h2 class="mt-3 font-serif text-3xl leading-tight text-teal sm:text-4xl">
+    {scenariosTitle.title}
+  </h2>
+  <p class="mt-4 max-w-prose text-[1.02rem] leading-[1.85] text-muted">
+    {scenariosTitle.description}
+  </p>
+
+  <div class="mt-8 rounded-2xl border border-paper-deep bg-[#FCFAF5] p-5 shadow-sm sm:p-7">
+    <div role="tablist" aria-label="Pilih skenario" class="flex flex-wrap gap-2">
+      {
+        scenarios.map((scenario, index) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${scenario.id}`}
+            aria-controls={`panel-${scenario.id}`}
+            aria-selected={index === 0 ? 'true' : 'false'}
+            tabindex={index === 0 ? 0 : -1}
+            data-scenario-tab={scenario.id}
+            class="rounded-full border border-paper-deep px-4 py-2 text-xs font-semibold tracking-wide text-muted transition hover:border-teal-soft hover:text-teal aria-selected:border-teal aria-selected:bg-teal aria-selected:text-paper sm:text-sm"
+          >
+            {shortLabels[index]}
+          </button>
+        ))
+      }
+    </div>
+
+    <p class="mt-4 text-xs text-muted">{scenariosTitle.instruction}</p>
+
+    <div class="mt-5">
+      {
+        scenarios.map((scenario, index) => (
+          <div
+            role="tabpanel"
+            id={`panel-${scenario.id}`}
+            aria-labelledby={`tab-${scenario.id}`}
+            hidden={index !== 0}
+            data-scenario-panel={scenario.id}
+            class="space-y-5"
+          >
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-sage">
+                {scenario.setting}
+              </p>
+              <h3 class="mt-1.5 font-serif text-xl text-ink sm:text-2xl">{scenario.title}</h3>
+              <p class="mt-3 text-[0.98rem] leading-[1.8] text-muted">{scenario.context}</p>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2">
+              {scenario.options.map((option) => (
+                <button
+                  type="button"
+                  class="choice-btn group flex h-full flex-col rounded-xl border border-paper-deep bg-paper p-4 text-left transition hover:border-sage focus-visible:outline-offset-2"
+                  data-choice={`${scenario.id}:${option.id}`}
+                  data-impact={option.impact}
+                  aria-pressed="false"
+                >
+                  <span class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-clay">
+                    <span class="flex h-5 w-5 items-center justify-center rounded-full bg-paper-deep text-[10px] text-ink">
+                      {option.id}
+                    </span>
+                    {option.tag}
+                  </span>
+                  <span class="mt-3 text-[0.95rem] leading-[1.7] text-ink">{option.response}</span>
+                </button>
+              ))}
+            </div>
+
+            <div
+              data-outcome={scenario.id}
+              aria-live="polite"
+              hidden
+              class="rounded-xl border border-[#C9DAD2] bg-[#EDF3EE] p-4 sm:p-5"
+            >
+              <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-teal-soft">
+                Dampak relasional
+              </p>
+              <p class="mt-1.5 font-medium text-ink" data-outcome-impact></p>
+              <p class="mt-3 text-sm leading-[1.75] text-muted" data-outcome-reflection>
+                {scenario.reflection}
+              </p>
+              <button
+                type="button"
+                class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal underline decoration-teal/40 underline-offset-4 hover:decoration-teal"
+                data-verse-trigger
+                data-verse-id={scenario.verse.id}
+              >
+                {scenario.verse.label} <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <button
+      type="button"
+      data-scenario-reset
+      hidden
+      class="mt-6 text-xs font-semibold text-muted underline decoration-muted/40 underline-offset-4 hover:text-clay"
+    >
+      Ulangi pilihan
+    </button>
+  </div>
+</section>
+
+<script>
+  const STORAGE_KEY = 'ruang-jeda:scenarios';
+  const scenarioIds = Array.from(document.querySelectorAll<HTMLElement>('[data-scenario-tab]')).map(
+    (el) => el.dataset.scenarioTab!,
+  );
+
+  // Data dampak diambil langsung dari markup agar satu sumber dengan konten Astro.
+  const choiceImpacts = new Map<string, { impact: string; pose: 'tense' | 'relieved' }>();
+  document.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((btn) => {
+    const [id, optionId] = (btn.dataset.choice ?? '').split(':');
+    const impact = btn.dataset.impact;
+    if (impact) {
+      choiceImpacts.set(`${id}:${optionId}`, {
+        impact,
+        pose: optionId === 'A' ? 'tense' : 'relieved',
+      });
+    }
+  });
+
+  type SavedChoices = Record<string, 'A' | 'B'>;
+  let saved: SavedChoices = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as SavedChoices;
+  } catch {
+    saved = {};
+  }
+
+  function emitPose(pose: string) {
+    window.dispatchEvent(new CustomEvent('character:pose', { detail: { pose } }));
+  }
+
+  function activateTab(tabId: string, focus = false) {
+    document.querySelectorAll<HTMLButtonElement>('[data-scenario-tab]').forEach((tab) => {
+      const active = tab.dataset.scenarioTab === tabId;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      if (active && focus) tab.focus();
+    });
+    document.querySelectorAll<HTMLElement>('[data-scenario-panel]').forEach((panel) => {
+      panel.hidden = panel.dataset.scenarioPanel !== tabId;
+    });
+  }
+
+  function renderChoice(scenarioId: string, optionId: 'A' | 'B', emit = false) {
+    document
+      .querySelectorAll<HTMLButtonElement>(`[data-choice^="${scenarioId}:"]`)
+      .forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.choice === `${scenarioId}:${optionId}`)));
+
+    const outcome = document.querySelector<HTMLElement>(`[data-outcome="${scenarioId}"]`);
+    const info = choiceImpacts.get(`${scenarioId}:${optionId}`);
+    if (outcome && info) {
+      outcome.hidden = false;
+      const impactEl = outcome.querySelector<HTMLElement>('[data-outcome-impact]');
+      if (impactEl) impactEl.textContent = info.impact;
+      if (emit) emitPose(info.pose);
+    }
+  }
+
+  function refreshReset() {
+    const reset = document.querySelector<HTMLButtonElement>('[data-scenario-reset]');
+    if (reset) reset.hidden = Object.keys(saved).length === 0;
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-scenario-tab]').forEach((tab, index) => {
+    tab.addEventListener('click', () => activateTab(tab.dataset.scenarioTab!));
+    tab.addEventListener('keydown', (event) => {
+      let next = index;
+      if (event.key === 'ArrowRight') next = (index + 1) % scenarioIds.length;
+      else if (event.key === 'ArrowLeft') next = (index - 1 + scenarioIds.length) % scenarioIds.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = scenarioIds.length - 1;
+      else return;
+      event.preventDefault();
+      activateTab(scenarioIds[next], true);
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [scenarioId, optionId] = (btn.dataset.choice ?? '').split(':') as [string, 'A' | 'B'];
+      saved[scenarioId] = optionId;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      } catch {
+        // Abaikan jika storage tidak tersedia (mode privat / kuota penuh).
+      }
+      renderChoice(scenarioId, optionId, true);
+      refreshReset();
+    });
+  });
+
+  document.querySelector<HTMLButtonElement>('[data-scenario-reset]')?.addEventListener('click', () => {
+    saved = {};
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Abaikan error storage.
+    }
+    document.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((btn) =>
+      btn.setAttribute('aria-pressed', 'false'),
+    );
+    document.querySelectorAll<HTMLElement>('[data-outcome]').forEach((outcome) => {
+      outcome.hidden = true;
+    });
+    refreshReset();
+    emitPose('calm');
+  });
+
+  for (const [scenarioId, optionId] of Object.entries(saved)) {
+    if (optionId === 'A' || optionId === 'B') renderChoice(scenarioId, optionId);
+  }
+  refreshReset();
+</script>

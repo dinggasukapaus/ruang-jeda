@@ -1,0 +1,159 @@
+---
+import type { Pose } from '../data/story';
+
+interface Props {
+  pose?: Pose;
+}
+
+const { pose = 'calm' } = Astro.props;
+---
+
+<div class="stage-inner">
+  <div class="stage-canvas">
+    <svg
+      class="character"
+      data-pose={pose}
+      viewBox="0 0 320 360"
+      role="img"
+      aria-label="Ilustrasi staf layanan klinik yang bereaksi terhadap alur cerita"
+    >
+      <!-- Lingkaran latar & bayangan -->
+      <circle cx="160" cy="180" r="132" fill="#EDE7DA" />
+      <circle cx="160" cy="180" r="132" fill="none" stroke="#DDD4C3" stroke-width="1.5" />
+      <circle class="breath-ring" cx="160" cy="180" r="92" fill="none" stroke="#2E6B65" stroke-width="2.5" />
+      <ellipse cx="160" cy="326" rx="76" ry="10" fill="#D6CCBA" opacity="0.65" />
+
+      <g class="char-breathe">
+        <!-- Lengan kiri (di belakang badan) -->
+        <g class="char-arm-left pose-layer">
+          <path
+            d="M124 214 C110 218 102 232 98 254 L90 292 C89 299 96 303 102 301 L116 262 L128 236 Z"
+            fill="#FAF8F2"
+            stroke="#D4CCBC"
+            stroke-width="2"
+          />
+          <circle cx="96" cy="296" r="9.5" fill="#E8B996" />
+        </g>
+
+        <!-- Lengan kanan (posisi netral / terbuka) -->
+        <g class="char-arm-right pose-layer">
+          <path
+            d="M196 214 C210 218 218 232 222 254 L230 292 C231 299 224 303 218 301 L204 262 L192 236 Z"
+            fill="#FAF8F2"
+            stroke="#D4CCBC"
+            stroke-width="2"
+          />
+          <circle cx="224" cy="296" r="9.5" fill="#E8B996" />
+        </g>
+
+        <!-- Lengan kanan terangkat ke dahi (khusus pose kewalahan) -->
+        <g class="char-arm-forehead expr-layer">
+          <path
+            d="M198 218 C214 214 222 200 214 184 L190 152 C185 146 177 149 178 157 L192 196 L188 216 Z"
+            fill="#FAF8F2"
+            stroke="#D4CCBC"
+            stroke-width="2"
+          />
+          <circle cx="182" cy="149" r="10" fill="#E8B996" />
+        </g>
+
+        <!-- Badan: jaket putih + seragam teal -->
+        <g class="char-torso pose-layer">
+          <path
+            d="M118 214 C118 204 136 198 160 198 C184 198 202 204 202 214 L214 316 C214 322 190 326 160 326 C130 326 106 322 106 316 Z"
+            fill="#FDFBF6"
+            stroke="#D4CCBC"
+            stroke-width="2"
+          />
+          <path d="M142 200 L160 246 L178 200 Z" fill="#2E6B65" />
+          <path d="M142 200 L136 216 L156 240 L160 246 Z" fill="#F2EDE2" />
+          <path d="M178 200 L184 216 L164 240 L160 246 Z" fill="#F2EDE2" />
+          <line x1="160" y1="246" x2="160" y2="322" stroke="#D8D0C0" stroke-width="1.5" />
+          <rect x="177" y="258" width="24" height="16" rx="2.5" fill="#EDE7DA" stroke="#CFC6B5" stroke-width="1.2" />
+          <rect x="182" y="262" width="14" height="3" rx="1" fill="#2E6B65" opacity="0.7" />
+          <rect x="182" y="268" width="10" height="2" rx="1" fill="#9A432E" opacity="0.6" />
+          <path d="M148 204 L160 230 L172 204" fill="none" stroke="#B58A4A" stroke-width="1.5" opacity="0.8" />
+        </g>
+
+        <!-- Leher & kepala -->
+        <rect x="149" y="186" width="22" height="22" rx="8" fill="#DFAE8A" />
+        <g class="char-head pose-layer">
+          <ellipse cx="116" cy="154" rx="7" ry="10" fill="#E8B996" />
+          <ellipse cx="204" cy="154" rx="7" ry="10" fill="#E8B996" />
+          <ellipse cx="160" cy="150" rx="44" ry="50" fill="#E8B996" />
+
+          <!-- Rambut & topi kerja -->
+          <path
+            d="M116 146 C114 110 132 96 160 96 C188 96 206 110 204 146 C197 130 182 123 160 123 C138 123 123 130 116 146 Z"
+            fill="#2C3B3A"
+          />
+          <path
+            d="M120 124 C126 101 141 92 160 92 C179 92 194 101 200 124 C184 115 172 112 160 112 C148 112 136 115 120 124 Z"
+            fill="#144B4B"
+          />
+          <path d="M148 103 Q160 98 172 103" fill="none" stroke="#E8DFCE" stroke-width="2" stroke-linecap="round" opacity="0.8" />
+
+          <!-- Pipi -->
+          <ellipse cx="132" cy="164" rx="7" ry="4" fill="#D98E7B" opacity="0.28" />
+          <ellipse cx="188" cy="164" rx="7" ry="4" fill="#D98E7B" opacity="0.28" />
+
+          <!-- Ekspresi: netral -->
+          <g class="expr-layer expr-neutral">
+            <path d="M135 137 Q144 134 153 137" fill="none" stroke="#2C3B3A" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M167 137 Q176 134 185 137" fill="none" stroke="#2C3B3A" stroke-width="2.6" stroke-linecap="round" />
+            <ellipse cx="144" cy="150" rx="3.5" ry="4.5" fill="#263434" />
+            <ellipse cx="176" cy="150" rx="3.5" ry="4.5" fill="#263434" />
+            <path d="M152 172 Q160 176 168 172" fill="none" stroke="#9A5B4B" stroke-width="2.4" stroke-linecap="round" />
+          </g>
+
+          <!-- Ekspresi: kewalahan -->
+          <g class="expr-layer expr-worried">
+            <path d="M134 139 Q144 131 153 136" fill="none" stroke="#2C3B3A" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M167 136 Q176 131 186 139" fill="none" stroke="#2C3B3A" stroke-width="2.6" stroke-linecap="round" />
+            <ellipse cx="144" cy="151" rx="4" ry="5.2" fill="#263434" />
+            <ellipse cx="176" cy="151" rx="4" ry="5.2" fill="#263434" />
+            <path d="M153 175 Q160 170 167 175" fill="none" stroke="#9A5B4B" stroke-width="2.4" stroke-linecap="round" />
+          </g>
+
+          <!-- Ekspresi: hangat / lega -->
+          <g class="expr-layer expr-warm">
+            <path d="M135 138 Q144 134 153 138" fill="none" stroke="#2C3B3A" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M167 138 Q176 134 185 138" fill="none" stroke="#2C3B3A" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M136 151 Q144 143 152 151" fill="none" stroke="#263434" stroke-width="2.8" stroke-linecap="round" />
+            <path d="M168 151 Q176 143 184 151" fill="none" stroke="#263434" stroke-width="2.8" stroke-linecap="round" />
+            <path d="M149 169 Q160 180 171 169" fill="none" stroke="#9A5B4B" stroke-width="2.6" stroke-linecap="round" />
+          </g>
+
+          <!-- Ekspresi: tegang -->
+          <g class="expr-layer expr-tense">
+            <path d="M134 134 Q144 141 153 141" fill="none" stroke="#2C3B3A" stroke-width="2.8" stroke-linecap="round" />
+            <path d="M167 141 Q176 141 186 134" fill="none" stroke="#2C3B3A" stroke-width="2.8" stroke-linecap="round" />
+            <ellipse cx="144" cy="151" rx="3.4" ry="3.4" fill="#263434" />
+            <ellipse cx="176" cy="151" rx="3.4" ry="3.4" fill="#263434" />
+            <path d="M151 174 L169 174" fill="none" stroke="#9A5B4B" stroke-width="2.6" stroke-linecap="round" />
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="stage-meta">
+    <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted">Napas & Sikap</p>
+    <p class="stage-pose-label mt-1 font-serif text-lg text-teal" data-pose-label aria-live="polite">
+      Duduk tenang, napas teratur
+    </p>
+    <div class="stage-progress-track mt-2.5" aria-hidden="true">
+      <div class="stage-progress-fill" data-progress></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .character[data-pose="overwhelmed"] .char-arm-right {
+    opacity: 0;
+  }
+  .character[data-pose="overwhelmed"] .char-arm-forehead {
+    opacity: 1;
+    transition-delay: 0.12s;
+  }
+</style>

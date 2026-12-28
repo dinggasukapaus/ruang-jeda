@@ -1,0 +1,390 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f7f4ed;
+  --color-paper-deep: #ede7da;
+  --color-ink: #1f2a2a;
+  --color-muted: #4a5a58;
+  --color-teal: #144b4b;
+  --color-teal-soft: #2e6b65;
+  --color-sage: #5c7c72;
+  --color-clay: #9a432e;
+  --color-gold: #8a652b;
+  --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Georgia, "Times New Roman", "Segoe UI", serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--color-paper);
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: padding-bottom 0.25s ease;
+}
+
+/* Beri ruang di bawah konten saat bilah pemutar bawah terbuka agar teks tidak tertutup. */
+body.has-audio-dock {
+  padding-bottom: 5.5rem;
+}
+
+@media (min-width: 640px) {
+  body.has-audio-dock {
+    padding-bottom: 7rem;
+  }
+}
+
+::selection {
+  background: #d7e4de;
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-teal-soft);
+  outline-offset: 3px;
+}
+
+/* ---------- Scroll reveal (aktif hanya saat JS tersedia) ---------- */
+[data-js] [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-js] [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Story shell / sticky character ---------- */
+.story-shell {
+  display: block;
+}
+
+.stage-rail {
+  z-index: 30;
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  background: linear-gradient(
+    to bottom,
+    rgba(247, 244, 237, 0.98) 0%,
+    rgba(247, 244, 237, 0.94) 82%,
+    rgba(247, 244, 237, 0) 100%
+  );
+  transition: background 0.4s ease;
+}
+
+.stage-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(100%, 26rem);
+}
+
+.stage-canvas {
+  flex: 0 0 auto;
+  width: 88px;
+  height: 88px;
+}
+
+.stage-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.stage-progress-track {
+  height: 3px;
+  border-radius: 999px;
+  background: #ded6c7;
+  overflow: hidden;
+}
+
+.stage-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--color-teal-soft);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+@media (min-width: 1024px) {
+  .story-shell {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .stage-rail {
+    grid-column: 1 / 2;
+    grid-row: 1;
+    height: 100svh;
+    padding: 2rem;
+    background: transparent;
+  }
+
+  .story-flow {
+    grid-column: 2 / 3;
+    grid-row: 1;
+  }
+
+  .story-shell[data-side="left"] .stage-rail {
+    grid-column: 2 / 3;
+  }
+
+  .story-shell[data-side="left"] .story-flow {
+    grid-column: 1 / 2;
+  }
+
+  .stage-inner {
+    flex-direction: column;
+    gap: 1rem;
+    width: min(100%, 27rem);
+  }
+
+  .stage-canvas {
+    width: min(30vw, 340px);
+    height: min(34vw, 380px);
+  }
+
+  .stage-meta {
+    text-align: center;
+    width: 100%;
+    max-width: 20rem;
+  }
+}
+
+.story-section {
+  scroll-margin-top: 6.5rem;
+}
+
+@media (min-width: 1024px) {
+  .story-section {
+    scroll-margin-top: 2rem;
+  }
+}
+
+/* ---------- Karakter SVG berlapis & pose ---------- */
+.character {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.character .pose-layer {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.character .char-arm-right {
+  transform-box: view-box;
+  transform-origin: 200px 222px;
+}
+
+.character .char-arm-left {
+  transform-box: view-box;
+  transform-origin: 120px 222px;
+}
+
+.character .char-head {
+  transform-box: view-box;
+  transform-origin: 160px 198px;
+}
+
+.character .char-torso {
+  transform-box: view-box;
+  transform-origin: 160px 318px;
+}
+
+.character .expr-layer {
+  opacity: 0;
+}
+
+.character[data-pose="calm"] .expr-neutral,
+.character[data-pose="breath"] .expr-neutral,
+.character[data-pose="nodd"] .expr-neutral {
+  opacity: 1;
+}
+
+.character[data-pose="overwhelmed"] .expr-worried,
+.character[data-pose="tense"] .expr-tense,
+.character[data-pose="warm"] .expr-warm,
+.character[data-pose="relieved"] .expr-warm,
+.character[data-pose="wave"] .expr-warm {
+  opacity: 1;
+}
+
+.character .breath-ring {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 160px 180px;
+}
+
+.character[data-pose="breath"] .breath-ring {
+  animation: breath-ring 4s ease-out infinite;
+}
+
+.character .char-breathe {
+  transform-box: view-box;
+  transform-origin: 160px 318px;
+  animation: breathe 5s ease-in-out infinite;
+}
+
+.character[data-pose="overwhelmed"] .char-arm-right {
+  transform: rotate(-116deg) translate(2px, -4px);
+}
+
+.character[data-pose="overwhelmed"] .char-arm-left {
+  transform: rotate(9deg);
+}
+
+.character[data-pose="overwhelmed"] .char-head {
+  transform: rotate(-8deg) translateY(5px);
+}
+
+.character[data-pose="overwhelmed"] .char-torso {
+  transform: translateY(3px) rotate(2deg);
+}
+
+.character[data-pose="warm"] .char-arm-right {
+  transform: rotate(-38deg);
+}
+
+.character[data-pose="warm"] .char-head {
+  transform: rotate(3deg);
+}
+
+.character[data-pose="breath"] .char-arm-left,
+.character[data-pose="breath"] .char-arm-right {
+  transform: rotate(-18deg) translateY(-6px);
+}
+
+.character[data-pose="breath"] .char-head {
+  transform: translateY(-3px);
+}
+
+.character[data-pose="tense"] .char-arm-right {
+  transform: rotate(-70deg);
+}
+
+.character[data-pose="tense"] .char-arm-left {
+  transform: rotate(18deg);
+}
+
+.character[data-pose="tense"] .char-head {
+  transform: rotate(-4deg) translateY(2px);
+}
+
+.character[data-pose="relieved"] .char-arm-right {
+  transform: rotate(-30deg);
+}
+
+.character[data-pose="relieved"] .char-head {
+  transform: rotate(4deg) translateY(-2px);
+}
+
+.character[data-pose="nodd"] .char-head {
+  animation: nod 2.4s ease-in-out infinite;
+}
+
+.character[data-pose="wave"] .char-arm-right {
+  animation: wave 2.2s ease-in-out infinite;
+}
+
+.character[data-pose="wave"] .char-head {
+  transform: rotate(4deg);
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scaleY(1) translateY(0); }
+  50% { transform: scaleY(1.015) translateY(-2px); }
+}
+
+@keyframes breath-ring {
+  0% { transform: scale(0.55); opacity: 0.62; }
+  80% { opacity: 0.16; }
+  100% { transform: scale(1.32); opacity: 0; }
+}
+
+@keyframes nod {
+  0%, 100% { transform: rotate(0deg); }
+  45% { transform: rotate(5deg) translateY(3px); }
+}
+
+@keyframes wave {
+  0%, 100% { transform: rotate(-128deg); }
+  50% { transform: rotate(-140deg); }
+}
+
+/* ---------- Verse modal ---------- */
+dialog.verse-dialog {
+  padding: 0;
+  border: 0;
+  border-radius: 1.25rem;
+  background: #fbf9f4;
+  color: var(--color-ink);
+  box-shadow: 0 24px 70px rgba(20, 42, 42, 0.24);
+  max-width: min(92vw, 34rem);
+  width: 100%;
+}
+
+dialog.verse-dialog::backdrop {
+  background: rgba(18, 34, 34, 0.56);
+  backdrop-filter: blur(3px);
+}
+
+.verse-arabic {
+  font-family: "Amiri", "Traditional Arabic", "Segoe UI", serif;
+  font-size: clamp(1.45rem, 4vw, 1.85rem);
+  line-height: 2.1;
+}
+
+/* ---------- Tombol & kartu interaktif ---------- */
+.choice-btn[aria-pressed="true"] {
+  border-color: var(--color-teal);
+  background: #e6efea;
+  box-shadow: inset 0 0 0 1px var(--color-teal);
+}
+
+.commitment-card[data-checked="true"] {
+  border-color: var(--color-teal-soft);
+  background: #e9f0eb;
+}
+
+/* ---------- Aksesibilitas: kurangi gerakan ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  [data-js] [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .character .breath-ring {
+    opacity: 0.35;
+  }
+}

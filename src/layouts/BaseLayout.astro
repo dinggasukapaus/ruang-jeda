@@ -1,0 +1,38 @@
+---
+import '../styles/global.css';
+import { hero } from '../data/story';
+import { assetUrl } from '../utils/assetUrl';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Ruang Jeda — Akhlak & Sabar di Ruang Layanan',
+  description = hero.intro,
+} = Astro.props;
+
+const faviconHref = assetUrl('favicon.svg');
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f4ed" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href={faviconHref} />
+  </head>
+  <body class="min-h-screen">
+    <a
+      href="#mulai"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-teal focus:px-4 focus:py-2 focus:text-paper"
+    >
+      Lewati ke isi utama
+    </a>
+    <slot />
+  </body>
+</html>

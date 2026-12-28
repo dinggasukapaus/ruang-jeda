@@ -1,0 +1,257 @@
+<div data-audio-pill class="fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6">
+  <button
+    type="button"
+    data-audio-toggle
+    aria-pressed="false"
+    aria-expanded="false"
+    aria-controls="ruang-jeda-yt-player"
+    aria-label="Putar suasana lagu Thank You Allah"
+    class="inline-flex items-center gap-2.5 rounded-full border border-teal/20 bg-teal px-4 py-2.5 text-sm font-medium text-paper shadow-lg shadow-teal/15 transition hover:bg-teal-soft focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+  >
+    <span data-audio-icon aria-hidden="true" class="flex h-5 w-5 items-center justify-center">
+      <svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
+        <path d="M6.5 4.2a.8.8 0 0 1 1.2-.7l8 5.8a.8.8 0 0 1 0 1.4l-8 5.8a.8.8 0 0 1-1.2-.7V4.2Z" />
+      </svg>
+    </span>
+    <span data-audio-label>Putar Suasana</span>
+  </button>
+</div>
+
+<div
+  data-audio-dock
+  hidden
+  class="fixed inset-x-0 bottom-0 z-40 border-t border-teal/15 bg-[#FCFAF5]/95 shadow-[0_-8px_30px_rgba(20,42,42,0.08)] backdrop-blur"
+>
+  <div class="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2.5 sm:gap-4 sm:px-6 sm:py-3">
+    <div class="aspect-video w-24 shrink-0 overflow-hidden rounded-lg bg-paper-deep sm:w-36">
+      <div id="ruang-jeda-yt-player" class="h-full w-full"></div>
+    </div>
+
+    <div class="min-w-0 flex-1">
+      <p class="truncate text-xs font-semibold text-teal sm:text-sm">
+        Thank You Allah<span class="hidden sm:inline"> — Maher Zain</span>
+      </p>
+      <p class="truncate text-[10px] text-muted sm:text-xs">
+        <span class="sm:hidden">Maher Zain · YouTube</span>
+        <span class="hidden sm:inline">Awakening Music · YouTube resmi · © Awakening Records</span>
+      </p>
+    </div>
+
+    <button
+      type="button"
+      data-audio-toggle
+      aria-pressed="false"
+      aria-expanded="true"
+      aria-controls="ruang-jeda-yt-player"
+      aria-label="Jeda suasana lagu Thank You Allah"
+      class="inline-flex shrink-0 items-center gap-2 rounded-full border border-teal/20 bg-teal px-3.5 py-2 text-xs font-medium text-paper transition hover:bg-teal-soft sm:px-4 sm:text-sm"
+    >
+      <span data-audio-icon aria-hidden="true" class="flex h-4 w-4 items-center justify-center">
+        <svg viewBox="0 0 20 20" fill="currentColor" class="h-3.5 w-3.5">
+          <path d="M6.5 4.2a.8.8 0 0 1 1.2-.7l8 5.8a.8.8 0 0 1 0 1.4l-8 5.8a.8.8 0 0 1-1.2-.7V4.2Z" />
+        </svg>
+      </span>
+      <span data-audio-label>Putar Suasana</span>
+    </button>
+
+    <button
+      type="button"
+      data-audio-close
+      aria-label="Tutup pemutar lagu"
+      class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-paper-deep hover:text-ink"
+    >
+      ✕
+    </button>
+  </div>
+</div>
+
+<script>
+  // @ts-nocheck
+  const PREF_KEY = 'ruang-jeda:audio-pref';
+  const TARGET_VOLUME = 25;
+  const FADE_IN_MS = 2000;
+  const FADE_OUT_MS = 700;
+  const VIDEO_ID = 'RBrdl0v_anc';
+  const EMBED_ORIGIN = window.location.origin;
+
+  const pill = document.querySelector('[data-audio-pill]');
+  const dock = document.querySelector('[data-audio-dock]');
+  const toggles = Array.from(document.querySelectorAll('[data-audio-toggle]'));
+  const closeBtn = document.querySelector('[data-audio-close]');
+  const labels = Array.from(document.querySelectorAll('[data-audio-label]'));
+  const icons = Array.from(document.querySelectorAll('[data-audio-icon]'));
+
+  const PLAY_ICON =
+    '<svg viewBox="0 0 20 20" fill="currentColor" class="h-3.5 w-3.5"><path d="M6.5 4.2a.8.8 0 0 1 1.2-.7l8 5.8a.8.8 0 0 1 0 1.4l-8 5.8a.8.8 0 0 1-1.2-.7V4.2Z"/></svg>';
+  const PAUSE_ICON =
+    '<svg viewBox="0 0 20 20" fill="currentColor" class="h-3.5 w-3.5"><rect x="5" y="4" width="3.5" height="12" rx="1"/><rect x="11.5" y="4" width="3.5" height="12" rx="1"/></svg>';
+
+  if (pill && dock) {
+    let player = null;
+    let playing = false;
+    let internalPause = false;
+    let fadeTimer = null;
+    let loading = false;
+
+    function setUi(isPlaying, text) {
+      playing = isPlaying;
+      toggles.forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(isPlaying));
+        btn.setAttribute(
+          'aria-label',
+          isPlaying ? 'Jeda suasana lagu Thank You Allah' : 'Putar suasana lagu Thank You Allah',
+        );
+        btn.disabled = loading;
+      });
+      labels.forEach((el) => {
+        el.textContent = text ?? (isPlaying ? 'Jeda' : 'Putar Suasana');
+      });
+      icons.forEach((el) => {
+        el.innerHTML = isPlaying ? PAUSE_ICON : PLAY_ICON;
+      });
+    }
+
+    function savePref(value) {
+      try {
+        localStorage.setItem(PREF_KEY, value);
+      } catch {
+        // Abaikan jika storage tidak tersedia.
+      }
+    }
+
+    function openDock() {
+      dock.hidden = false;
+      pill.hidden = true;
+      document.body.classList.add('has-audio-dock');
+    }
+
+    function collapseToPill() {
+      dock.hidden = true;
+      pill.hidden = false;
+      document.body.classList.remove('has-audio-dock');
+    }
+
+    function stopFade() {
+      if (fadeTimer !== null) clearInterval(fadeTimer);
+      fadeTimer = null;
+    }
+
+    function fadeTo(target, duration, onDone) {
+      stopFade();
+      if (!player || typeof player.getVolume !== 'function') return;
+      const start = player.getVolume();
+      const started = performance.now();
+      fadeTimer = setInterval(() => {
+        if (!player || typeof player.setVolume !== 'function') return stopFade();
+        const progress = Math.min(1, Math.max(0, (performance.now() - started) / duration));
+        const volume = Math.round(Math.min(100, Math.max(0, start + (target - start) * progress)));
+        player.setVolume(volume);
+        if (progress >= 1) {
+          stopFade();
+          onDone?.();
+        }
+      }, 40);
+    }
+
+    function pausePlayback(fade = true) {
+      setUi(false);
+      savePref('muted');
+      const finish = () => {
+        internalPause = true;
+        player?.pauseVideo?.();
+        collapseToPill();
+      };
+      if (fade && playing) fadeTo(0, FADE_OUT_MS, finish);
+      else finish();
+    }
+
+    function startPlayback() {
+      openDock();
+      if (player && typeof player.playVideo === 'function') {
+        player.setVolume(0);
+        player.playVideo();
+        setUi(true);
+        savePref('unmuted');
+        fadeTo(TARGET_VOLUME, FADE_IN_MS);
+      }
+    }
+
+    function loadYouTubeApi() {
+      return new Promise((resolve, reject) => {
+        if (window.YT && window.YT.Player) return resolve(window.YT);
+        const previous = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => {
+          if (typeof previous === 'function') previous();
+          resolve(window.YT);
+        };
+        const script = document.createElement('script');
+        script.src = 'https://www.youtube.com/iframe_api';
+        script.async = true;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+
+    async function initPlayer() {
+      if (loading || player) return;
+      loading = true;
+      setUi(false, 'Memuat…');
+      openDock();
+
+      try {
+        const YT = await loadYouTubeApi();
+        player = new YT.Player('ruang-jeda-yt-player', {
+          videoId: VIDEO_ID,
+          playerVars: {
+            autoplay: 0,
+            controls: 1,
+            loop: 1,
+            playlist: VIDEO_ID,
+            modestbranding: 1,
+            rel: 0,
+            playsinline: 1,
+            origin: EMBED_ORIGIN,
+          },
+          events: {
+            onReady: () => {
+              player.setVolume(0);
+              loading = false;
+              startPlayback();
+            },
+            onStateChange: (event) => {
+              if (event.data === YT.PlayerState.PLAYING) {
+                internalPause = false;
+                setUi(true);
+              } else if (event.data === YT.PlayerState.PAUSED && !internalPause) {
+                stopFade();
+                pausePlayback(false);
+              }
+            },
+            onError: () => {
+              loading = false;
+              setUi(false, 'Audio tidak tersedia');
+              collapseToPill();
+            },
+          },
+        });
+      } catch {
+        loading = false;
+        setUi(false, 'Audio tidak tersedia');
+        collapseToPill();
+      }
+    }
+
+    toggles.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!player) {
+          initPlayer();
+          return;
+        }
+        if (playing) pausePlayback();
+        else startPlayback();
+      });
+    });
+
+    closeBtn?.addEventListener('click', () => pausePlayback());
+  }
+</script>
